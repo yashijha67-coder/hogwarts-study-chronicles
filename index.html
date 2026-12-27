@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hogwarts Study Chronicles</title>
+<style>
+:root{
+  --bg:#101b18;--panel:#192923;--panel2:#21372d;
+  --gold:#d6b66c;--cream:#f1e6c9;--muted:#b6b49e;
+  --green:#789879;--red:#c87970;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#263d31,#101b18 65%);
+ color:var(--cream);font-family:Georgia,serif;min-height:100vh;
+}
+header{
+ padding:28px 18px;text-align:center;border-bottom:1px solid #806c43;
+ background:linear-gradient(#18291fdd,#101b18dd);
+}
+header h1{color:var(--gold);font-size:clamp(25px,5vw,42px);margin:0}
+header p{color:var(--muted);letter-spacing:2px;font-size:12px}
+nav{
+ display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+ padding:14px;background:#101a16;position:sticky;top:0;z-index:5;
+}
+nav button,.btn{
+ border:1px solid #78683f;background:#26372d;color:var(--cream);
+ padding:10px 14px;border-radius:7px;cursor:pointer;font-family:Georgia;
+}
+nav button.active,nav button:hover,.btn:hover{background:#725d35;color:white}
+main{max-width:1100px;margin:auto;padding:22px 16px}
+.page{display:none}.page.active{display:block}
+h2{color:var(--gold);font-size:26px}
+h3{color:#e2c98e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{
+ background:linear-gradient(145deg,var(--panel2),var(--panel));
+ border:1px solid #665a3b;border-radius:12px;padding:18px;
+ box-shadow:0 8px 22px #0004;
+}
+.big{font-size:32px;color:var(--gold);margin:8px 0}
+.small{font-size:13px;color:var(--muted)}
+input,select,textarea{
+ width:100%;padding:11px;margin:7px 0 12px;background:#101b17;
+ color:var(--cream);border:1px solid #766944;border-radius:6px;
+ font-family:Georgia;font-size:15px;
+}
+label{color:var(--muted);font-size:13px}
+button{font-size:14px}
+.progress{height:10px;background:#0c1511;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#789879,#d6b66c);width:0%}
+.item{
+ padding:12px;border-bottom:1px solid #455447;display:flex;
+ justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;
+}
+.item:last-child{border:0}
+.done{text-decoration:line-through;color:#8d9a8d}
+.timer{font-size:clamp(42px,9vw,68px);text-align:center;color:var(--gold);margin:20px}
+.center{text-align:center}
+.badge{color:var(--gold);font-size:12px;letter-spacing:1px}
+footer{text-align:center;color:#9d9a84;padding:28px;font-size:12px}
+hr{border-color:#514b35}
+</style>
+</head>
+<body>
+<header>
+ <div class="badge">THE SCHOOL OF WITCHCRAFT & WIZARDRY</div>
+ <h1>✦ Hogwarts Study Chronicles ✦</h1>
+ <p>YOUR KNOWLEDGE IS YOUR MAGIC</p>
+ <div id="today" class="small"></div>
+</header>
+
+<nav>
+ <button class="active" onclick="showPage('hall',this)">🏰 Great Hall</button>
+ <button onclick="showPage('library',this)">📚 Library</button>
+ <button onclick="showPage('timer',this)">⏳ Time Turner</button>
+ <button onclick="showPage('map',this)">🗺️ Marauder's Map</button>
+ <button onclick="showPage('prophecy',this)">🔮 Prophecy</button>
+ <button onclick="showPage('progress',this)">✨ Progress</button>
+</nav>
+
+<main>
+<section id="hall" class="page active">
+ <h2>Welcome to the Great Hall</h2>
+ <p class="small">Every great wizard begins with a little discipline.</p>
+ <div class="grid">
+  <div class="card"><div class="badge">TOTAL STUDY TIME</div><div class="big" id="totalHours">0h 0m</div><div class="small">Your recorded study time</div></div>
+  <div class="card"><div class="badge">TASKS COMPLETED</div><div class="big" id="taskCount">0</div><div class="small">Finished missions</div></div>
+  <div class="card"><div class="badge">UPCOMING TESTS</div><div class="big" id="testCount">0</div><div class="small">Saved test dates</div></div>
+  <div class="card"><div class="badge">TODAY'S STUDY</div><div class="big" id="todayHours">0m</div><div class="small">Time Turner records</div></div>
+ </div>
+ <h2>✦ Today's Mission</h2>
+ <div class="card">
+  <div id="homeTasks" class="small">No missions yet. Add your first task in Marauder's Map.</div>
+ </div>
+ <h2>✦ Your House Points</h2>
+ <div class="card">
+  <div class="big" id="points">0 points</div>
+  <div class="small">Earn one point for every completed task.</div>
+ </div>
+</section>
+
+<section id="library" class="page">
+ <h2>📚 The Hogwarts Library</h2>
+ <p class="small">Organise your subjects and chapters.</p>
+ <div class="card">
+  <label>Subject</label>
+  <select id="subject">
+   <option>Physics</option><option>Chemistry</option>
+   <option>Mathematics</option><option>Computer Science</option>
+  </select>
+  <label>Chapter / Topic</label>
+  <input id="chapter" placeholder="e.g. Laws of Motion">
+  <label>Progress</label>
+  <select id="chapterStatus">
+   <option>Not Started</option><option>In Progress</option><option>Completed</option>
+  </select>
+  <button class="btn" onclick="addChapter()">Add to Library +</button>
+ </div>
+ <div id="chapters" class="card" style="margin-top:14px">Your library is waiting for its first chapter.</div>
+</section>
+
+<section id="timer" class="page">
+ <h2>⏳ The Time Turner</h2>
+ <p class="small">Choose a subject and begin a study session.</p>
+ <div class="card center">
+  <label>Study Subject</label>
+  <select id="timerSubject">
+   <option>Physics</option><option>Chemistry</option>
+   <option>Mathematics</option><option>Computer Science</option>
+   <option>Revision</option>
+  </select>
+  <div class="timer" id="clock">00:00:00</div>
+  <button class="btn" id="startBtn" onclick="startTimer()">▶ Start</button>
+  <button class="btn" onclick="pauseTimer()">Ⅱ Pause</button>
+  <button class="btn" onclick="finishTimer()">✦ Finish Session</button>
+  <p class="small" id="timerMessage">Your study session has not started.</p>
+ </div>
+ <h3>Recent Study Sessions</h3>
+ <div class="card" id="sessions">No sessions recorded yet.</div>
+</section>
+
+<section id="map" class="page">
+ <h2>🗺️ Marauder's Map</h2>
+ <p class="small">A wizard's day is made of small missions.</p>
+ <div class="card">
+  <label>Today's task</label>
+  <input id="taskInput" placeholder="e.g. Complete 20 NLM questions">
+  <label>Subject</label>
+  <select id="taskSubject">
+   <option>Physics</option><option>Chemistry</option>
+   <option>Mathematics</option><option>Computer Science</option><option>Other</option>
+  </select>
+  <label>Planned start time (optional)</label>
+  <input id="taskStart" type="time">
+  <label>Planned end time (optional)</label>
+  <input id="taskEnd" type="time">
+  <button class="btn" onclick="addTask()">Add Mission +</button>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <h3>Your Missions</h3>
+  <div id="tasks">No missions added yet.</div>
+ </div>
+</section>
+
+<section id="prophecy" class="page">
+ <h2>🔮 The Prophecy Room</h2>
+ <p class="small">Keep your tests and important deadlines in sight.</p>
+ <div class="card">
+  <label>Test / Event Name</label>
+  <input id="testName" placeholder="e.g. Physics Unit Test">
+  <label>Subject</label>
+  <select id="testSubject">
+   <option>Physics</option><option>Chemistry</option>
+   <option>Mathematics</option><option>Computer Science</option><option>Other</option>
+  </select>
+  <label>Date</label>
+  <input id="testDate" type="date">
+  <button class="btn" onclick="addTest()">Save Prophecy +</button>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Upcoming Events</h3><div id="tests">No tests saved yet.</div></div>
+</section>
+
+<section id="progress" class="page">
+ <h2>✨ The Progress Observatory</h2>
+ <div class="grid">
+  <div class="card"><div class="badge">TOTAL SESSIONS</div><div class="big" id="sessionCount">0</div></div>
+  <div class="card"><div class="badge">TOTAL STUDY HOURS</div><div class="big" id="progressHours">0</div></div>
+ </div>
+ <h3>Subject-wise Study Time</h3>
+ <div class="card" id="subjectStats"></div>
+ <h3>Study History</h3>
+ <div class="card" id="history">No history yet.</div>
+ <h3>Backup Your Chronicles</h3>
+ <div class="card">
+  <p class="small">Download a backup of your tasks, tests, chapters and study records. Keep it somewhere safe.</p>
+  <button class="btn" onclick="backupData()">⬇ Download Backup</button>
+  <label style="display:block;margin-top:15px">Restore a previous backup</label>
+  <input type="file" id="restoreFile" accept=".json">
+  <button class="btn" onclick="restoreData()">Restore Backup</button>
+ </div>
+</section>
+</main>
+<footer>✦ Hogwarts Study Chronicles · Made for curious minds ✦<br>Your records stay in this browser on this device.</footer>
+
+<script>
+const KEY="hogwartsChroniclesV1";
+let data={tasks:[],tests:[],chapters:[],sessions:[]};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");render();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addTask(){
+ let title=document.getElementById("taskInput").value.trim();
+ if(!title)return alert("Please enter a task first.");
+ data.tasks.push({id:Date.now(),title,subject:taskSubject.value,start:taskStart.value,end:taskEnd.value,done:false});
+ taskInput.value="";taskStart.value="";taskEnd.value="";save();
+}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){data.tasks=data.tasks.filter(x=>x.id!==id);save()}
+function addTest(){
+ let name=testName.value.trim(),date=testDate.value;
+ if(!name||!date)return alert("Enter the event name and date.");
+ data.tests.push({id:Date.now(),name,subject:testSubject.value,date});
+ testName.value="";testDate.value="";save();
+}
+function deleteTest(id){data.tests=data.tests.filter(x=>x.id!==id);save()}
+function addChapter(){
+ let name=chapter.value.trim();if(!name)return alert("Enter a chapter name.");
+ data.chapters.push({id:Date.now(),subject:subject.value,name,status:chapterStatus.value});
+ chapter.value="";save();
+}
+function updateChapter(id,value){let c=data.chapters.find(x=>x.id===id);if(c)c.status=value;save()}
+function deleteChapter(id){data.chapters=data.chapters.filter(x=>x.id!==id);save()}
+
+let running=false,startedAt=null,elapsed=0,interval=null;
+function formatTime(s){
+ s=Math.floor(s);let h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+ return [h,m,sec].map(n=>String(n).padStart(2,"0")).join(":");
+}
+function updateClock(){
+ let seconds=elapsed+(running?Math.floor((Date.now()-startedAt)/1000):0);
+ clock.textContent=formatTime(seconds);
+}
+function startTimer(){
+ if(running)return;
+ running=true;startedAt=Date.now();
+ timerMessage.textContent="The Time Turner is running. Stay focused!";
+ interval=setInterval(updateClock,500);updateClock();
+}
+function pauseTimer(){
+ if(!running)return;
+ elapsed+=Math.floor((Date.now()-startedAt)/1000);
+ running=false;clearInterval(interval);updateClock();
+ timerMessage.textContent="Paused. Resume whenever you're ready.";
+}
+function finishTimer(){
+ if(running){elapsed+=Math.floor((Date.now()-startedAt)/1000);running=false;clearInterval(interval)}
+ if(elapsed<10){timerMessage.textContent="Session too short to save. Start again when ready.";elapsed=0;updateClock();return}
+ let subjectName=timerSubject.value;
+ let minutes=Math.round(elapsed/60);
+ data.sessions.push({id:Date.now(),subject:subjectName,seconds:elapsed,date:new Date().toISOString()});
+ elapsed=0;updateClock();timerMessage.textContent="Session saved!  +" + minutes + " minutes recorded.";
+ save();
+}
+function backupData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="hogwarts-study-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+function restoreData(){
+ let file=restoreFile.files[0];if(!file)return alert("Choose a backup file first.");
+ let reader=new FileReader();
+ reader.onload=()=>{try{
+ let d=JSON.parse(reader.result);
+ if(!d.tasks||!d.tests||!d.chapters||!d.sessions)throw Error();
+ data=d;save();alert("Your Chronicles have been restored!");
+ }catch(e){alert("This backup file could not be read.")}};
+ reader.readAsText(file);
+}
+function hoursText(seconds){
+ let m=Math.floor(seconds/60);return Math.floor(m/60)+"h "+(m%60)+"m";
+}
+function render(){
+ let today=new Date().toISOString().slice(0,10);
+ let total=data.sessions.reduce((a,s)=>a+s.seconds,0);
+ let todays=data.sessions.filter(s=>s.date.slice(0,10)===today).reduce((a,s)=>a+s.seconds,0);
+ totalHours.textContent=hoursText(total);
+ todayHours.textContent=hoursText(todays);
+ taskCount.textContent=data.tasks.filter(t=>t.done).length;
+ testCount.textContent=data.tests.filter(t=>t.date>=today).length;
+ points.textContent=(data.tasks.filter(t=>t.done).length*10)+" points";
+ sessionCount.textContent=data.sessions.length;
+ progressHours.textContent=(total/3600).toFixed(1);
+ homeTasks.innerHTML=data.tasks.filter(t=>!t.done).slice(0,5).map(t=>"• "+esc(t.title)+" ("+esc(t.subject)+")").join("<br>")||"All clear! Add your next mission in Marauder's Map.";
+ tasks.innerHTML=data.tasks.map(t=>`<div class="item"><div><span class="${t.done?'done':''}">${t.done?'✓':'✦'} ${esc(t.title)}</span><div class="small">${esc(t.subject)} ${t.start?' · '+esc(t.start):''}${t.end?' – '+esc(t.end):''}</div></div><div><button class="btn" onclick="toggleTask(${t.id})">${t.done?'Undo':'Complete'}</button> <button class="btn" onclick="deleteTask(${t.id})">×</button></div></div>`).join("")||"No missions added yet.";
+ chapters.innerHTML=data.chapters.map(c=>`<div class="item"><div><b>${esc(c.name)}</b><div class="small">${esc(c.subject)}</div></div><div><select onchange="updateChapter(${c.id},this.value)"><option ${c.status==="Not Started"?"selected":""}>Not Started</option><option ${c.status==="In Progress"?"selected":""}>In Progress</option><option ${c.status==="Completed"?"selected":""}>Completed</option></select><button class="btn" onclick="deleteChapter(${c.id})">×</button></div></div>`).join("")||"Your library is waiting for its first chapter.";
+ tests.innerHTML=data.tests.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<div class="item"><div><b>${esc(t.name)}</b><div class="small">${esc(t.subject)} · ${esc(t.date)}</div></div><button class="btn" onclick="deleteTest(${t.id})">Remove</button></div>`).join("")||"No tests saved yet.";
+ sessions.innerHTML=data.sessions.slice().reverse().slice(0,8).map(s=>`<div class="item"><span>${esc(s.subject)}</span><span>${hoursText(s.seconds)} · ${new Date(s.date).toLocaleDateString()}</span></div>`).join("")||"No sessions recorded yet.";
+ history.innerHTML=data.sessions.slice().reverse().map(s=>`<div class="item"><span>${esc(s.subject)}</span><span>${hoursText(s.seconds)} · ${new Date(s.date).toLocaleString()}</span></div>`).join("")||"No history yet.";
+ let subjects=["Physics","Chemistry","Mathematics","Computer Science","Revision"];
+ subjectStats.innerHTML=subjects.map(sub=>{
+ let sec=data.sessions.filter(s=>s.subject===sub).reduce((a,s)=>a+s.seconds,0);
+ let percent=total?Math.round(sec/total*100):0;
+ return `<div style="margin:12px 0"><div class="item"><span>${sub}</span><span>${hoursText(sec)} (${percent}%)</span></div><div class="progress"><span style="width:${percent}%"></span></div></div>`;
+ }).join("");
+}
+today.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+render();
+</script>
+</body>
+</html>
